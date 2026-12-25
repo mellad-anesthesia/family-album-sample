@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7f2e8">
+<title>ألبوم العائلة — نموذج تصميم</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#f7f2e8;
+    --paper-2:#efe6d4;
+    --ink:#23201a;
+    --muted:#7c7266;
+    --gold:#b5894b;
+    --line:#ded2bd;
+    --shadow:0 10px 26px rgba(35,32,26,.14);
+    --bar:74px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;height:100%}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:"Cairo",system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;
+    overflow:hidden;
+  }
+  .serif{font-family:"Amiri","Times New Roman",serif}
+
+  /* ---------- PIN gate ---------- */
+  #gate{
+    position:fixed;inset:0;z-index:30;
+    display:flex;align-items:center;justify-content:center;
+    padding:22px 18px calc(22px + env(safe-area-inset-bottom));
+    background:
+      radial-gradient(120% 70% at 50% 0%, #fffdf8 0%, var(--paper) 45%, var(--paper-2) 100%);
+  }
+  .gate-card{
+    width:100%;max-width:380px;text-align:center;
+    background:rgba(255,255,255,.62);
+    border:1px solid var(--line);
+    border-radius:22px;
+    padding:26px 20px 22px;
+    box-shadow:var(--shadow);
+    backdrop-filter:blur(4px);
+  }
+  .seal{
+    width:64px;height:64px;margin:0 auto 14px;border-radius:50%;
+    border:1.5px solid var(--gold);color:var(--gold);
+    display:flex;align-items:center;justify-content:center;
+    font-family:"Amiri",serif;font-size:26px;font-weight:700;
+    background:radial-gradient(circle at 50% 35%,#fffdf6,#f3ead8);
+  }
+  .gate-card h1{
+    font-family:"Amiri",serif;font-weight:700;
+    font-size:27px;margin:0 0 4px;letter-spacing:.2px;
+  }
+  .gate-card .sub{margin:0 0 18px;color:var(--muted);font-size:13px}
+  .badge{
+    display:inline-block;font-size:11px;letter-spacing:.4px;
+    color:#8a6a34;background:#f6e8cb;border:1px solid #e6d3ab;
+    padding:3px 10px;border-radius:999px;margin-bottom:16px;
+  }
+  .dots{display:flex;gap:12px;justify-content:center;margin:0 0 6px;direction:ltr}
+  .dots i{
+    width:13px;height:13px;border-radius:50%;
+    border:1.5px solid var(--gold);background:transparent;
+    transition:background .15s ease, transform .15s ease;
+  }
+  .dots i.on{background:var(--gold);transform:scale(1.06)}
+  .err{min-height:20px;margin:6px 0 10px;font-size:12.5px;color:#b4432f}
+  .keypad{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:10px;
+    margin-top:6px;
+  }
+  .keypad button{
+    font-family:"Cairo",sans-serif;font-size:22px;font-weight:600;
+    padding:14px 0;border-radius:14px;cursor:pointer;
+    background:#fffdf8;color:var(--ink);
+    border:1px solid var(--line);
+    box-shadow:0 2px 0 rgba(35,32,26,.05);
+  }
+  .keypad button:active{transform:translateY(1px);background:#f3ecdd}
+  .keypad button.ghost{background:transparent;border-color:transparent;box-shadow:none;font-size:14px;color:var(--muted)}
+  .pin-hint{margin:14px 0 0;font-size:12px;color:var(--muted)}
+  .pin-hint b{color:#8a6a34;font-weight:700}
+  .shake{animation:shake .32s}
+  @keyframes shake{
+    0%,100%{transform:translateX(0)}
+    25%{transform:translateX(-7px)}
+    75%{transform:translateX(7px)}
+  }
+
+  /* ---------- Album ---------- */
+  #album{position:fixed;inset:0;display:flex;flex-direction:column}
+  .samplebar{
+    flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:8px;
+    padding:calc(7px + env(safe-area-inset-top)) 12px 7px;
+    font-size:11px;color:#7a6337;background:#f4e6c9;border-bottom:1px solid #e6d3ab;
+  }
+  .samplebar span{display:flex;align-items:center;gap:6px}
+  .samplebar b{font-weight:700}
+  #lock{
+    font-family:"Cairo",sans-serif;font-size:11px;color:#7a6337;
+    background:transparent;border:1px solid #dcc79c;border-radius:999px;
+    padding:3px 10px;cursor:pointer;
+  }
+  .track{
+    flex:1 1 auto;display:flex;overflow-x:auto;overflow-y:hidden;
+    scroll-snap-type:x mandatory;scroll-behavior:smooth;
+    -webkit-overflow-scrolling:touch;scrollbar-width:none;
+  }
+  .track::-webkit-scrollbar{display:none}
+  .page{
+    flex:0 0 100%;height:100%;scroll-snap-align:start;scroll-snap-stop:always;
+    padding:18px 18px calc(var(--bar) + 14px + env(safe-area-inset-bottom));
+    overflow-y:auto;
+    display:flex;flex-direction:column;
+    background:linear-gradient(180deg,#fffdf8 0%,var(--paper) 60%,#f2ead9 100%);
+  }
+  .page::after{
+    content:"";display:block;height:2px;width:38px;margin:18px auto 0;
+    background:var(--gold);opacity:.5;border-radius:2px;
+  }
+  .kicker{font-size:11px;letter-spacing:.6px;color:var(--muted);margin:0 0 6px}
+  .page h2{
+    font-family:"Amiri",serif;font-size:22px;margin:0 0 14px;font-weight:700;
+  }
+
+  /* cover */
+  .cover{align-items:center;justify-content:center;text-align:center;gap:0}
+  .cover .frame{
+    width:100%;max-width:330px;border:1px solid var(--line);
+    border-radius:6px;padding:26px 20px;
+    background:
+      radial-gradient(120% 90% at 50% 0%,#fffdf8,#f4ecdb);
+    box-shadow:var(--shadow);
+  }
+  .cover .orn{color:var(--gold);font-size:18px;letter-spacing:6px;margin-bottom:12px}
+  .cover h1{
+    font-family:"Amiri",serif;font-size:38px;margin:0 0 6px;line-height:1.15;
+  }
+  .cover .yr{font-family:"Amiri",serif;color:var(--gold);font-size:19px;margin:0 0 14px}
+  .cover .line{height:1px;background:var(--line);margin:16px 12px}
+  .cover .note{font-size:12px;color:var(--muted);margin:0}
+  .cover .placeholder-cover{
+    margin:16px auto 0;width:100%;max-width:240px;aspect-ratio:4/5;
+  }
+
+  /* photo placeholder */
+  .ph{
+    position:relative;width:100%;border-radius:4px;overflow:hidden;
+    background:
+      repeating-linear-gradient(135deg,#ece2cf 0 10px,#e7dcc6 10px 20px);
+    border:5px solid #fff;
+    box-shadow:0 6px 16px rgba(35,32,26,.16);
+    display:flex;align-items:center;justify-content:center;
+    color:#a1906f;
+  }
+  .ph svg{width:34px;height:34px;opacity:.75}
+  .ph .tag{
+    position:absolute;inset-inline-start:8px;bottom:8px;
+    font-size:10.5px;color:#7d6c4b;background:rgba(255,255,255,.82);
+    border:1px solid #e2d5ba;border-radius:999px;padding:2px 8px;
+  }
+  .ph.r1{aspect-ratio:4/5}
+  .ph.r2{aspect-ratio:1/1}
+  .ph.r3{aspect-ratio:3/4}
+  .ph.wide{aspect-ratio:16/10}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .stack{display:flex;flex-direction:column;gap:12px}
+  .tilt-r{transform:rotate(1.1deg)}
+  .tilt-l{transform:rotate(-1.1deg)}
+  figure{margin:0}
+  figcaption{
+    font-family:"Amiri",serif;font-size:13.5px;color:#4a4238;
+    margin-top:8px;line-height:1.5;text-align:center;
+  }
+  figcaption .date{display:block;font-size:11px;color:var(--muted);margin-top:2px;font-family:"Cairo",sans-serif}
+  .lede{font-size:13px;color:var(--muted);margin:0 0 14px;line-height:1.6}
+
+  /* nav */
+  .bar{
+    position:absolute;inset-inline:0;bottom:0;height:calc(var(--bar) + env(safe-area-inset-bottom));
+    padding-bottom:env(safe-area-inset-bottom);
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding-inline:14px;
+    background:linear-gradient(180deg,rgba(247,242,232,0),rgba(247,242,232,.94) 42%);
+  }
+  .bar button{
+    width:44px;height:44px;border-radius:50%;cursor:pointer;
+    background:#fffdf8;border:1px solid var(--line);color:var(--ink);
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 3px 10px rgba(35,32,26,.1);
+  }
+  .bar button:disabled{opacity:.35}
+  .counter{font-size:12px;color:var(--muted);letter-spacing:.5px}
+  .pagedots{display:flex;gap:6px;align-items:center}
+  .pagedots i{width:6px;height:6px;border-radius:50%;background:#d8cbb4}
+  .pagedots i.on{background:var(--gold);width:16px;border-radius:3px}
+  .closing{justify-content:center;text-align:center}
+  .closing .big{font-family:"Amiri",serif;font-size:26px;margin:0 0 10px}
+  .closing p{font-size:13px;color:var(--muted);line-height:1.8;margin:0 auto;max-width:300px}
+  .closing .foot{margin-top:22px;font-size:11px;color:#a2957f}
+</style>
+</head>
+<body>
+
+<div id="gate">
+  <div class="gate-card" id="gateCard">
+    <div class="seal">ع</div>
+    <h1>ألبوم العائلة</h1>
+    <p class="sub">صفحة محمية برمز — نموذج تصميم</p>
+    <div class="badge">نسخة تجريبية · الصور بديلة</div>
+    <div class="dots" id="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <p class="err" id="err" role="alert"></p>
+    <div class="keypad" id="keypad">
+      <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button>
+      <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button>
+      <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
+      <button class="ghost" data-k="del">حذف</button><button data-k="0">0</button><button class="ghost" data-k="reset">تصفير</button>
+    </div>
+    <p class="pin-hint">رمز النموذج للتجربة: <b>2026</b></p>
+  </div>
+</div>
+
+<main id="album" hidden>
+  <div class="samplebar">
+    <span><b>نموذج</b> — الصور بديلة، مو صور حقيقية</span>
+    <button id="lock">قفل</button>
+  </div>
+
+  <div class="track" id="track">
+    <!-- 1 cover -->
+    <section class="page cover">
+      <div class="frame">
+        <div class="orn">❖ ❖ ❖</div>
+        <h1>عائلتنا</h1>
+        <p class="yr">ذكريات محفوظة · ٢٠٢٦</p>
+        <div class="line"></div>
+        <p class="note">ألبوم صور العائلة — نموذج تصميم</p>
+        <div class="ph placeholder-cover">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="6" width="18" height="14" rx="2"/><circle cx="12" cy="13" r="3.4"/><path d="M8 6l1.4-2h5.2L16 6"/></svg>
+          <span class="tag">صورة الغلاف</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2 -->
+    <section class="page">
+      <p class="kicker">صفحة ١</p>
+      <h2>بيت الجدّة</h2>
+      <p class="lede">كل ألبوم يبدي من مكان — وهنا نبدي من البيت اللي تجمّعنا بيه.</p>
+      <figure class="tilt-r">
+        <div class="ph r1">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="6" width="18" height="14" rx="2"/><circle cx="12" cy="13" r="3.4"/><path d="M8 6l1.4-2h5.2L16 6"/></svg>
+          <span class="tag">صورة ١</span>
+        </div>
+        <figcaption>صيف ١٩٩٨ — لمّة العيد عند بيت الجدّة<span class="date">تعليق تحت الصورة</span></figcaption>
+      </figure>
+    </section>
+
+    <!-- 3 -->
+    <section class="page">
+      <p class="kicker">صفحة ٢</p>
+      <h2>رحلة الشمال</h2>
+      <p class="lede">صفحتين جانب بعض، مع تعليق واحد يربطهم.</p>
+      <div class="grid2">
+        <figure class="tilt-l">
+          <div class="ph r2">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="6" width="18" height="14" rx="2"/><circle cx="12" cy="13" r="3.4"/><path d="M8 6l1.4-2h5.2L16 6"/></svg>
+            <span class="tag">صورة ٢</span>
+          </div>
+        </figure>
+        <figure class="tilt-r">
+          <div class="ph r2">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="6" width="18" height="14" rx="2"/><circle cx="12" cy="13" r="3.4"/><path d="M8 6l1.4-2h5.2L16 6"/></svg>
+            <span class="tag">صورة ٣</span>
+          </div>
+        </figure>
+      </div>
+      <figcaption>طريق الشمال، آب ٢٠١٩ — أول مرة كلنا نسافر سوية<span class="date">تعليق تحت الصور</span></figcaption>
+    </section>
+
+    <!-- 4 -->
+    <section class="page">
+      <p class="kicker">صفحة ٣</p>
+      <h2>أول يوم مدرسة</h2>
+      <p class="lede">صفحة بصورة واحدة كبيرة — تخلّي الصورة هي الحكاية.</p>
+      <figure>
+        <div class="ph r3">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="6" width="18" height="14" rx="2"/><circle cx="12" cy="13" r="3.4"/><path d="M8 6l1.4-2h5.2L16 6"/></svg>
+          <span class="tag">صورة ٤</span>
+        </div>
+        <figcaption>أيلول ٢٠٠٥ — الحقيبة أكبر مني<span class="date">تعليق تحت الصورة</span></figcaption>
+      </figure>
+    </section>
+
+    <!-- 5 -->
+    <section class="page">
+      <p class="kicker">صفحة ٤</p>
+      <h2>لمّة العيد</h2>
+      <div class="stack">
+        <figure class="tilt-r">
+          <div class="ph wide">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="6" width="18" height="14" rx="2"/><circle cx="12" cy="13" r="3.4"/><path d="M8 6l1.4-2h5.2L16 6"/></svg>
+            <span class="tag">صورة ٥</span>
+          </div>
+        </figure>
+        <div class="grid2">
+          <figure><div class="ph r2">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="6" width="18" height="14" rx="2"/><circle cx="12" cy="13" r="3.4"/><path d="M8 6l1.4-2h5.2L16 6"/></svg>
+            <span class="tag">صورة ٦</span>
+          </div></figure>
+          <figure><div class="ph r2">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="6" width="18" height="14" rx="2"/><circle cx="12" cy="13" r="3.4"/><path d="M8 6l1.4-2h5.2L16 6"/></svg>
+            <span class="tag">صورة ٧</span>
+          </div></figure>
+        </div>
+      </div>
+      <figcaption>عيد الفطر — الصفحة الأخيرة تحمل أكثر من صورة<span class="date">تعليق تحت الصور</span></figcaption>
+    </section>
+
+    <!-- 6 closing -->
+    <section class="page closing">
+      <p class="big">الذكريات تبقى</p>
+      <p>هذا نموذج للتصميم فقط — كل صورة هنا مربّع بديل.<br>لمن تدزّلي صورك، نفس التنسيق ينطبق عليها، وكل صورة تجي بتعليقها وتاريخها.</p>
+      <p class="foot">ألبوم العائلة · نموذج تصميم · صفحة محمية برمز</p>
+    </section>
+  </div>
+
+  <nav class="bar">
+    <button id="prev" aria-label="السابق">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+    </button>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:5px">
+      <div class="pagedots" id="pagedots"></div>
+      <div class="counter" id="counter">١ / ٦</div>
+    </div>
+    <button id="next" aria-label="التالي">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 6l-6 6 6 6"/></svg>
+    </button>
+  </nav>
+</main>
+
+<script>
+(function(){
+  var PIN = "2026";
+  var buf = "";
+  var gate = document.getElementById("gate");
+  var gateCard = document.getElementById("gateCard");
+  var dots = document.getElementById("dots").children;
+  var err = document.getElementById("err");
+  var album = document.getElementById("album");
+  var track = document.getElementById("track");
+  var pages = track.children;
+  var total = pages.length;
+  var counter = document.getElementById("counter");
+  var pagedots = document.getElementById("pagedots");
+  var prev = document.getElementById("prev");
+  var next = document.getElementById("next");
+
+  var arDigits = ["٠","١","٢","٣","٤","٥","٦","٧","٨","٩"];
+  function ar(n){ return String(n).split("").map(function(d){ return arDigits[+d]; }).join(""); }
+
+  for (var i=0;i<total;i++){
+    var d = document.createElement("i");
+    if (i===0) d.className = "on";
+    pagedots.appendChild(d);
+  }
+
+  function paint(){
+    for (var i=0;i<dots.length;i++) dots[i].className = i < buf.length ? "on" : "";
+  }
+
+  function unlock(){
+    gate.hidden = true;
+    gate.style.display = "none";
+    album.hidden = false;
+    try { sessionStorage.setItem("albumUnlocked","1"); } catch(e){}
+    update();
+  }
+
+  function fail(){
+    err.textContent = "الرمز غلط — جرّب 2026";
+    gateCard.classList.add("shake");
+    setTimeout(function(){ gateCard.classList.remove("shake"); }, 340);
+    buf = "";
+    paint();
+  }
+
+  document.getElementById("keypad").addEventListener("click", function(e){
+    var b = e.target.closest("button");
+    if (!b) return;
+    var k = b.getAttribute("data-k");
+    if (k === "del"){ buf = buf.slice(0,-1); err.textContent=""; paint(); return; }
+    if (k === "reset"){ buf = ""; err.textContent=""; paint(); return; }
+    if (buf.length >= 4) return;
+    buf += k;
+    paint();
+    if (buf.length === 4){
+      if (buf === PIN) { setTimeout(unlock, 140); }
+      else { setTimeout(fail, 140); }
+    }
+  });
+
+  document.getElementById("lock").addEventListener("click", function(){
+    buf = ""; paint(); err.textContent = "";
+    album.hidden = true;
+    gate.hidden = false; gate.style.display = "flex";
+    try { sessionStorage.removeItem("albumUnlocked"); } catch(e){}
+  });
+
+  function current(){
+    var w = track.clientWidth;
+    return Math.round(Math.abs(track.scrollLeft) / (w || 1));
+  }
+  function update(){
+    var idx = Math.min(total-1, Math.max(0, current()));
+    counter.textContent = ar(idx+1) + " / " + ar(total);
+    for (var i=0;i<pagedots.children.length;i++){
+      pagedots.children[i].className = i === idx ? "on" : "";
+    }
+    prev.disabled = idx === 0;
+    next.disabled = idx === total-1;
+  }
+  function go(dir){
+    var w = track.clientWidth;
+    var idx = Math.min(total-1, Math.max(0, current() + dir));
+    track.scrollTo({ left: (dir>0 ? -1 : 1) * idx * w, behavior: "smooth" });
+  }
+  next.addEventListener("click", function(){ go(1); });
+  prev.addEventListener("click", function(){ go(-1); });
+  track.addEventListener("scroll", function(){ window.requestAnimationFrame(update); }, {passive:true});
+  window.addEventListener("resize", update);
+
+  try { if (sessionStorage.getItem("albumUnlocked") === "1") unlock(); } catch(e){}
+  update();
+})();
+</script>
+</body>
+</html>
